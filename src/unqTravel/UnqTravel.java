@@ -4,19 +4,22 @@ import java.time.LocalDate;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+import unqTravel.catalogo.Categoria;
 import unqTravel.catalogo.Servicio;
+import unqTravel.catalogo.ServicioIndividual;
 import unqTravel.catalogo.busqueda.CatalogoServicios;
 import unqTravel.reportes.FilaServicioReservado;
 import unqTravel.reportes.ReporteExposicionProveedor;
 import unqTravel.reportes.ReporteMasReservados;
 import unqTravel.reportes.ReporteOcupacionCupo;
-import unqTravel.reportes.VisitanteExposicion;
-import unqTravel.reportes.VisitanteOcupacion;
+import unqTravel.reportes.FilaExposicion;
+import unqTravel.reportes.FilaOcupacion;
 import unqTravel.reserva.ItemReserva;
 import unqTravel.reserva.Reserva;
 
@@ -84,36 +87,47 @@ public class UnqTravel {
 
 	// Genera el reporte de ocupación y cupo disponible por categoría
 	// para el período [desde, hasta] (ambas fechas inclusive).
+	// Solo se cuentan servicios individuales: los paquetes comparten el cupo de sus componentes
+	// y contarlos duplicaría los números.
 	public ReporteOcupacionCupo generarReporteOcupacion(LocalDate desde, LocalDate hasta) {
 		validarPeriodo(desde, hasta);
-		
-	    // Creo el visitor que va a recorrer el catálogo y acumular, por cada categoría,
-	    // el cupo total y el cupo reservado de cada día del período.
-	    VisitanteOcupacion v = new VisitanteOcupacion(desde, hasta);
 
-	    // El catálogo le "da paso" al visitor con cada uno de sus servicios.
-	    // Los paquetes reenvían la visita a los servicios que contienen, así que
-	    // el visitor termina pasando por todos los servicios individuales.
-	    catalogo.aceptar(v);
+		Map<Categoria, List<ServicioIndividual>> porCategoria = catalogo.getServiciosIndividuales().stream()
+				.collect(Collectors.groupingBy(ServicioIndividual::getCategoria, LinkedHashMap::new, Collectors.toList()));
 
-	    // El visitor ya tiene los datos calculados: los empaqueto en un reporte.
-	    // Todavía no tiene formato: eso se elige después con reporte.aceptar(formato).
-	    return new ReporteOcupacionCupo(desde, hasta, v.getFilas());
+		List<FilaOcupacion> filas = new ArrayList<>();
+		porCategoria.forEach((categoria, servicios) -> {
+			int total = servicios.stream()
+					.mapToInt(s -> desde.datesUntil(hasta.plusDays(1)).mapToInt(s::cupoTotal).sum())
+					.sum();
+			int reservados = servicios.stream()
+					.mapToInt(s -> desde.datesUntil(hasta.plusDays(1)).mapToInt(s::cupoReservado).sum())
+					.sum();
+			filas.add(new FilaOcupacion(categoria, total, reservados));
+		});
+
+		// Todavía no tiene formato: eso se elige después con reporte.aceptar(formato).
+		return new ReporteOcupacionCupo(desde, hasta, filas);
 	}
 
 	// Genera el reporte de exposición por proveedor: qué porcentaje del catálogo
 	// depende de cada operador, para medir el riesgo de concentración.
 	public ReporteExposicionProveedor generarReporteExposicion() {
-	    // Visitor que cuenta cuántos servicios individuales aporta cada proveedor.
-	    VisitanteExposicion v = new VisitanteExposicion();
+		List<ServicioIndividual> individuales = catalogo.getServiciosIndividuales();
+		int total = individuales.size();
 
-	    // Recorre todo el catálogo (incluyendo lo que hay dentro de los paquetes).
-	    catalogo.aceptar(v);
+		Map<String, Long> porProveedor = individuales.stream()
+				.collect(Collectors.groupingBy(ServicioIndividual::getProveedor, LinkedHashMap::new, Collectors.counting()));
 
-	    // Cada fila trae proveedor, cantidad de servicios y porcentaje sobre el total.
-	    return new ReporteExposicionProveedor(v.getFilas());
+		List<FilaExposicion> filas = new ArrayList<>();
+		porProveedor.forEach((proveedor, cant) ->
+				filas.add(new FilaExposicion(proveedor, cant.intValue(), cant * 100.0 / total)));
+
+		// Mayor porcentaje primero: los proveedores de los que más depende el catálogo.
+		filas.sort(Comparator.comparingDouble(FilaExposicion::getPorcentaje).reversed());
+		return new ReporteExposicionProveedor(filas);
 	}
-	
+
 	private void validarPeriodo(LocalDate desde, LocalDate hasta) {
 	    if (desde == null || hasta == null) {
 	        throw new IllegalArgumentException("El período es obligatorio");

@@ -1,11 +1,14 @@
 package unqTravel.catalogo.busqueda;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import unqTravel.catalogo.Servicio;
-import unqTravel.reportes.Visitante;
+import unqTravel.catalogo.ServicioIndividual;
 
 public class CatalogoServicios {
 	
@@ -22,20 +25,13 @@ public class CatalogoServicios {
 	}
 	
 	
-	// Punto de entrada del Visitor sobre el catálogo: recibe un visitante y se lo
-	// "presenta" a cada uno de los servicios que contiene. El catálogo no sabe qué
-	// hace el visitante (contar cupos, contar proveedores, etc.): solo lo reparte.
-	public void aceptar(Visitante v) {
-
-	    // Para cada elemento del catálogo (servicio individual o paquete) llamo a su
-	    // aceptar(v). Ahí cada uno se identifica ante el visitante:
-	    //  - ServicioIndividual -> v.visitarServicio(this)
-	    //  - PaqueteTuristico   -> v.visitarPaquete(this) y luego reenvía la visita
-	    //                          a los servicios que contiene (recursión)
-	    // Esto es double dispatch: el catálogo no necesita preguntar de qué tipo es
-	    // cada elemento (sin instanceof), porque cada uno elige qué método del
-	    // visitante invocar.
-	    servicios.forEach(s -> s.aceptar(v));
+	// Todos los servicios individuales del catálogo, incluyendo los que están dentro de paquetes.
+	// Si un mismo servicio aparece en varios paquetes se devuelve una sola vez (comparación por identidad).
+	public List<ServicioIndividual> getServiciosIndividuales() {
+		Set<ServicioIndividual> vistos = Collections.newSetFromMap(new IdentityHashMap<>());
+		return servicios.stream()
+				.flatMap(s -> s.getServiciosIndividuales().stream())
+				.filter(vistos::add)
+				.collect(Collectors.toList());
 	}
-	
 }

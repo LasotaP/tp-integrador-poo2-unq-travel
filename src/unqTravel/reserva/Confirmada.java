@@ -1,5 +1,7 @@
 package unqTravel.reserva;
 
+import unqTravel.reserva.notificacion.ObservadorReserva;
+
 public class Confirmada extends Estado {
 
 	
@@ -13,10 +15,15 @@ public class Confirmada extends Estado {
 		reserva.restaurarServicios();
 		reserva.cambiarEstado(new Cancelada());
 	}
-	
+
     @Override
-    public CodigoEstado codigo() {
-        return CodigoEstado.CONFIRMADA;
-    }   
+    public String nombre() {
+        return "CONFIRMADA";
+    }
+
+    @Override
+    public void notificarA(ObservadorReserva observador, Reserva reserva, Estado anterior) {
+        observador.reservaConfirmada(reserva, anterior);
+    }
 
 }

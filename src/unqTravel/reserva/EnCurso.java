@@ -1,5 +1,7 @@
 package unqTravel.reserva;
 
+import unqTravel.reserva.notificacion.ObservadorReserva;
+
 import java.time.LocalDate;
 
 import unqTravel.comprobante.Voucher;
@@ -19,9 +21,13 @@ public class EnCurso extends Estado {
     }
 
     @Override
-    public CodigoEstado codigo() {
-        return CodigoEstado.EN_CURSO;
+    public String nombre() {
+        return "EN_CURSO";
     }
 
+    @Override
+    public void notificarA(ObservadorReserva observador, Reserva reserva, Estado anterior) {
+        observador.reservaEnCurso(reserva, anterior);
+    }
 
 }

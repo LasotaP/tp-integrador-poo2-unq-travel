@@ -3,9 +3,9 @@ package unqTravel.catalogo;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import unqTravel.catalogo.atributos.ServicioInvalidoException;
-import unqTravel.reportes.Visitante;
 
 public class PaqueteTuristico implements Servicio {
     private String nombre;
@@ -131,9 +131,10 @@ public class PaqueteTuristico implements Servicio {
     
     
     @Override
-    public void aceptar(Visitante visitante) {
-        visitante.visitarPaquete(this);
-        servicios.forEach(s -> s.aceptar(visitante));
+    public List<ServicioIndividual> getServiciosIndividuales() {
+        return servicios.stream()
+                .flatMap(s -> s.getServiciosIndividuales().stream())
+                .collect(Collectors.toList());
     }
 
 }

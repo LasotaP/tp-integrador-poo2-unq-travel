@@ -24,12 +24,13 @@ public class SolicitudPendiente extends Estado{
     }
 
     @Override
-    public CodigoEstado codigo() {
-        return CodigoEstado.SOLICITUD_PENDIENTE;
+    public String nombre() {
+        return "SOLICITUD_PENDIENTE";
     }
-    
-}
-	
-	
-	
 
+    @Override
+    public boolean esVenta() {
+        return false;
+    }
+
+}

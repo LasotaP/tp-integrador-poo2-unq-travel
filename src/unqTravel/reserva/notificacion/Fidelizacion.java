@@ -1,18 +1,13 @@
 package unqTravel.reserva.notificacion;
 
-import java.util.EnumSet;
 import java.util.Objects;
-import java.util.Set;
 
-import unqTravel.reserva.CodigoEstado;
 import unqTravel.reserva.Estado;
 import unqTravel.reserva.Reserva;
 
 
 /** ConcreteObserver: ante una cancelacion, envia un cupon del 5 %. */
 public class Fidelizacion implements ObservadorReserva {
-
-    private static final Set<CodigoEstado> ESTADOS_QUE_PREMIAN = EnumSet.of(CodigoEstado.CANCELADA);
 
     private final MailSender mailSender;
 
@@ -21,11 +16,8 @@ public class Fidelizacion implements ObservadorReserva {
     }
 
     @Override
-    public void notificar(Reserva reserva, Estado anterior, Estado nuevo) {
-        CodigoEstado codigo = nuevo.codigo();
-        if (ESTADOS_QUE_PREMIAN.contains(codigo)) {
-        	enviarCupon(reserva);
-        }
+    public void reservaCancelada(Reserva reserva, Estado anterior) {
+        enviarCupon(reserva);
     }
 
     private void enviarCupon(Reserva reserva) {

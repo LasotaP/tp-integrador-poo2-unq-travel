@@ -4,12 +4,12 @@ import java.time.LocalDate;
 
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 
 import java.util.Map;
 
 import unqTravel.catalogo.atributos.AtributoDinamico;
 import unqTravel.catalogo.atributos.ServicioInvalidoException;
-import unqTravel.reportes.Visitante;
 
 
 public class ServicioIndividual implements Servicio {
@@ -165,8 +165,9 @@ public class ServicioIndividual implements Servicio {
 	public Direccion getDireccion() {
 		return this.direccion;
 	}
-	public void aceptar(Visitante visitante) {
-		visitante.visitarServicio(this);
+	@Override
+	public List<ServicioIndividual> getServiciosIndividuales() {
+		return List.of(this);
 	}
 	
 	public Integer cupoTotal(LocalDate f)     { 

@@ -102,15 +102,15 @@ public class Reserva {
         observadores.remove(observador);
     }
 
-    public CodigoEstado codigoEstado() {
-        return estado.codigo();
+    public Estado getEstado() {
+        return estado;
     }
     
     // Visibilidad de paquete: solo los estados (mismo paquete, sino me sale que no se usa) pueden modificar la reserva.
      void cambiarEstado(Estado nuevoEstado) {
         Estado anterior = this.estado;
         this.estado = Objects.requireNonNull(nuevoEstado, "El estado no puede ser nulo");
-        observadores.forEach(observador -> observador.notificar(this, anterior, nuevoEstado));
+        observadores.forEach(observador -> nuevoEstado.notificarA(observador, this, anterior));
     }
     
 	public void restaurarServicios() {
@@ -162,9 +162,8 @@ public class Reserva {
 		return numeroReserva;
 	}
 	
-	public boolean estaPagada() { // Una reserva cuenta como venta si no está cancelada ni pendiente
-		return this.codigoEstado() != CodigoEstado.CANCELADA
-	            && this.codigoEstado() != CodigoEstado.SOLICITUD_PENDIENTE;
+	public boolean estaPagada() { // Una reserva cuenta como venta si su estado lo dice (no pendiente ni cancelada)
+		return estado.esVenta();
 	}
 	
 	public List<ItemReserva> itemsDeReservaEntre(LocalDate fechaInicio, LocalDate fechaFin) {

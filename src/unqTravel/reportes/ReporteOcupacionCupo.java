@@ -6,7 +6,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * ConcreteElement del patrón Visitor (sobre los reportes): contiene los datos del
+ * ConcreteElement del patrón Visitor: contiene los datos del
  * reporte de "Ocupación y cupo disponible" para un período. Solo guarda información;
  * no sabe cómo se presenta (texto, CSV, HTML): eso lo resuelve el FormatoReporte.
  */

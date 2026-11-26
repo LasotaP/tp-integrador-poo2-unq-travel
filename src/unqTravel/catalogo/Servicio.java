@@ -2,7 +2,7 @@ package unqTravel.catalogo;
 
 import java.time.*;
 
-import unqTravel.reportes.Visitante;
+import java.util.List;
 
 public interface Servicio{
 	String getNombre();
@@ -17,5 +17,6 @@ public interface Servicio{
     double getDescuentoPromocional();
     double getPrecioFinal();
     boolean validarServicio();
-    void aceptar(Visitante visitante);
+    // Composite: devuelve los servicios individuales que hay "debajo" (él mismo, si es individual).
+    List<ServicioIndividual> getServiciosIndividuales();
 }

@@ -1,5 +1,7 @@
 package unqTravel.reserva;
 
+import unqTravel.reserva.notificacion.ObservadorReserva;
+
 public abstract class Estado {
 	
 	/*
@@ -8,11 +10,11 @@ public abstract class Estado {
 	 */	
 	
     public void agregarItemReserva(Reserva reserva, ItemReserva itemReserva) {
-        throw operacionInvalida("No se puede agregar servicios en el estado " + this.codigo());
+        throw operacionInvalida("agregar servicios");
     }
 
     public void quitarItemReserva(Reserva reserva, ItemReserva itemReserva) {
-        throw operacionInvalida("No se puede quitar servicios en el estado " + this.codigo());
+        throw operacionInvalida("quitar servicios");
     }
 
     public void confirmar(Reserva reserva) {
@@ -35,10 +37,23 @@ public abstract class Estado {
         throw operacionInvalida("cancelar");
     }
 
-    public abstract CodigoEstado codigo();
+    /** Nombre legible del estado (para mensajes). */
+    public abstract String nombre();
+
+    /** Una reserva cuenta como venta salvo que este pendiente o cancelada. */
+    public boolean esVenta() {
+        return true;
+    }
+
+    /**
+     * Double dispatch: este estado, que acaba de ser el nuevo estado de la reserva,
+     * avisa al observador el hook que le corresponde. Por defecto no avisa nada.
+     */
+    public void notificarA(ObservadorReserva observador, Reserva reserva, Estado anterior) {
+    }
 
     private OperacionInvalidaException operacionInvalida(String operacion) {
-        return new OperacionInvalidaException(operacion, codigo().name());
+        return new OperacionInvalidaException(operacion, nombre());
     }
 
 }
