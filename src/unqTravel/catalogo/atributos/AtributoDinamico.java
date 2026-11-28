@@ -7,13 +7,26 @@ public class AtributoDinamico {
     private String valor;
 
     public AtributoDinamico(String nombre, boolean obligatorio, TipoValor tipo) {
+        this(nombre, obligatorio, tipo, null);   // atributo declarado, todavía sin valor
+    }
+
+    public AtributoDinamico(String nombre, boolean obligatorio, TipoValor tipo, String valor) {
         validarTexto(nombre, "nombre");
         validarNoNulo(tipo, "tipo");
-
         this.nombre = nombre;
         this.obligatorio = obligatorio;
-        this.tipo = tipo;
+        this.tipo = tipo;                 // tiene que asignarse antes de validar el valor
+        validarConsistencia(valor);
+        this.valor = valor;
     }
+
+    private void validarConsistencia(String valor) {
+        if (valor != null && !tipo.esConsistente(valor)) {
+            throw new ServicioInvalidoException(
+                "El valor '" + valor + "' no es consistente con el tipo del atributo " + nombre);
+        }
+    }
+    
 
     public String getNombre() { return nombre; }
     public boolean esObligatorio() { return obligatorio; }
@@ -21,6 +34,7 @@ public class AtributoDinamico {
     public String getValor() { return valor; }
 
     public void setValor(String valor) {
+    	validarConsistencia(valor);
         this.valor = valor;
     }
 

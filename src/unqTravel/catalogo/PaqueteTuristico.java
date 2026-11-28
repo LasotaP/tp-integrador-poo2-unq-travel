@@ -7,47 +7,22 @@ import java.util.stream.Collectors;
 
 import unqTravel.catalogo.atributos.ServicioInvalidoException;
 
-public class PaqueteTuristico implements Servicio {
-    private String nombre;
-    private String descripcion;
-    private double descuentoPromocional; // 0..1
-    private Categoria categoria;
+public class PaqueteTuristico extends ServicioCatalogo {
     private List<Servicio> servicios;
 
     // CONSTRUCTOR
     public PaqueteTuristico (String nombre, Categoria categoria, String descripcion, double descuentoPromocional){
-        validarTexto(nombre, "nombre");
-        validarTexto(descripcion, "descripcion");
-        validarFraccion(descuentoPromocional, "descuentoPromocional");
-        this.nombre = nombre;
-        this.descripcion = descripcion;
-        this.categoria = categoria;
-        this.descuentoPromocional = descuentoPromocional;
+        super(nombre, descripcion, categoria, descuentoPromocional);
         this.servicios = new ArrayList<>();
     }
 
     // GETTERS
-    @Override
-    public String getNombre() {
-        return nombre;
-    }
-
-    @Override
-    public String getDescripcion() {
-        return descripcion;
-    }
-    
     @Override
     public Integer cupoDisponible(LocalDate fecha) {
         return servicios.stream()
                 .mapToInt(s -> s.cupoDisponible(fecha))
                 .min()
                 .orElse(0);
-    }
-    
-    @Override
-    public double getPrecioFinal() {
-        return getPrecioBase() * (1.0 - descuentoPromocional);
     }
 
     @Override
@@ -82,11 +57,6 @@ public class PaqueteTuristico implements Servicio {
     public void restaurarCupo(LocalDate fecIni, LocalDate fecFin, Integer cantidad) {
         servicios.forEach(s -> s.restaurarCupo(fecIni, fecFin, cantidad));
     }
-
-    @Override
-    public Categoria getCategoria() {
-    	return categoria;
-    }
     
     // HELPERS
     public void addServicio(Servicio servicio) {
@@ -105,30 +75,11 @@ public class PaqueteTuristico implements Servicio {
     }
 
     // VALIDACION
-
-    private void validarTexto(String valor, String campo) {
-        if (valor == null || valor.isBlank()) {
-            throw new ServicioInvalidoException("El campo " + campo + " es obligatorio");
-        }
-    }
-    
-    private void validarFraccion(double valor, String campo) {
-        if (valor < 0 || valor > 1) {
-            throw new ServicioInvalidoException("El campo " + campo + " debe estar entre 0 y 1");
-        }
-    }
-
-    @Override
-    public double getDescuentoPromocional() {
-        return descuentoPromocional;
-    }
-
     @Override
     public boolean validarServicio() {
         return !servicios.isEmpty()
             && servicios.stream().allMatch(Servicio::validarServicio);
     }
-    
     
     @Override
     public List<ServicioIndividual> getServiciosIndividuales() {

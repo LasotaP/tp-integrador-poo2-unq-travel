@@ -12,56 +12,36 @@ import unqTravel.catalogo.atributos.AtributoDinamico;
 import unqTravel.catalogo.atributos.ServicioInvalidoException;
 
 
-public class ServicioIndividual implements Servicio {
+public class ServicioIndividual extends ServicioCatalogo {
     private String id;
-    private String nombre;
-    private String descripcion;
     private String proveedor;
-    private Categoria categoria;
     private double precioBase;
     private Cupo cupo;
     private Direccion direccion;
     private final Map<String, AtributoDinamico> atributosDinamicos;
-    private final double descuentoPromocional; // fraccion entre 0 y 1 (0.10 = 10 %)
     
     // CONSTRUCTOR
     public ServicioIndividual(String id, String nombre, String descripcion, Direccion direccion, String proveedor, Categoria categoria, double precioBase, 
     		Cupo cupo, double descuentoPromocional) {
+        super(nombre, descripcion, categoria, descuentoPromocional);
         validarTexto(id, "id");
-        validarTexto(nombre, "nombre");
-        validarTexto(descripcion, "descripcion");
         validarTexto(proveedor, "proveedor");
         validarNoNulo(categoria, "categoria");
         validarNoNulo(cupo, "cupo");
         validarPositivo(precioBase, "precioBase");
-        validarFraccion(descuentoPromocional, "descuentoPromocional");
-
+        
         this.id = id;
-        this.nombre = nombre;
-        this.descripcion = descripcion;
         this.direccion = direccion;
         this.proveedor = proveedor;
-        this.categoria = categoria;
         this.cupo = cupo;
         this.precioBase = precioBase;
-        this.descuentoPromocional = descuentoPromocional;
         this.atributosDinamicos = new HashMap<>();
     }
 
     // GETTERS
     @Override
-    public String getNombre() {
-        return nombre;
-    }
-
-    @Override
-    public String getDescripcion() {
-        return descripcion;
-    }
-    
-    @Override
-    public double getPrecioFinal() {
-        return precioBase * (1.0 - descuentoPromocional);
+    public double getPrecioBase() {
+        return precioBase;
     }
     
     @Override
@@ -99,45 +79,15 @@ public class ServicioIndividual implements Servicio {
     	this.getCupo().restaurar(fecIni, fecFin ,cantidad);
     }
     
-    
     private Cupo getCupo() {
     	return this.cupo;
     }
 
     // VALIDACION
-    private void validarTexto(String valor, String campo) {
-        if (valor == null || valor.isBlank()) {
-            throw new ServicioInvalidoException("El campo " + campo + " es obligatorio");
-        }
-    }
-
-    private void validarNoNulo(Object valor, String campo) {
-        if (valor == null) {
-            throw new ServicioInvalidoException("El campo " + campo + " es obligatorio");
-        }
-    }
-
     private void validarPositivo(double valor, String campo) {
         if (valor <= 0) {
             throw new ServicioInvalidoException("El campo " + campo + " debe ser positivo");
         }
-    }
-
-    private void validarFraccion(double valor, String campo) {
-        if (valor < 0 || valor > 1) {
-            throw new ServicioInvalidoException("El campo " + campo + " debe estar entre 0 y 1");
-        }
-    }
-    
-    
-    @Override
-    public double getPrecioBase() {
-        return precioBase;
-    }
-
-    @Override
-    public double getDescuentoPromocional() {
-        return descuentoPromocional;
     }
 
     public Map<String, AtributoDinamico> getAtributosDinamicos() {
@@ -157,14 +107,11 @@ public class ServicioIndividual implements Servicio {
 	public String getProveedor() {
 		return proveedor;
 	}
-
-	public Categoria getCategoria() {
-		return categoria;
-	}
 	
 	public Direccion getDireccion() {
 		return this.direccion;
 	}
+
 	@Override
 	public List<ServicioIndividual> getServiciosIndividuales() {
 		return List.of(this);
@@ -178,4 +125,3 @@ public class ServicioIndividual implements Servicio {
 		return cupo.getReservado(f); 
 	}
 }
-
