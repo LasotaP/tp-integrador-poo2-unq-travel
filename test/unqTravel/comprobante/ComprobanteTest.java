@@ -33,7 +33,7 @@ class ComprobanteTest extends SetUpTest {
         List<ItemReserva> items = List.of(itemHotel);
         LocalDate fecFin = hoy.plusDays(5);
         double monto = 20000.0;
-
+ 
         // Voucher con fecha de fin
         Voucher voucherConFin = new Voucher("456", hoy, cliente, items, monto, fecFin);
         assertEquals("VOU456", voucherConFin.codigo);

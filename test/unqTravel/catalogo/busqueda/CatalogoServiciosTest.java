@@ -3,8 +3,6 @@ package unqTravel.catalogo.busqueda;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
@@ -12,7 +10,6 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import unqTravel.SetUpTest;
-import unqTravel.reportes.Visitante;
 
 public class CatalogoServiciosTest extends SetUpTest {
 
@@ -38,16 +35,24 @@ public class CatalogoServiciosTest extends SetUpTest {
 	}
 
 	@Test
-	public void aceptarLeDaElVisitanteATodosLosServicios() {
-		Visitante visitante = mock(Visitante.class);
+	public void getServiciosIndividualesIncluyeLosQueEstanDentroDePaquetes() {
 		CatalogoServicios nuevo = new CatalogoServicios();
-		nuevo.addServicio(hotel);
-		nuevo.addServicio(paqueteEscapada); // contiene hotel y excursion
+		nuevo.addServicio(paqueteGranTour); // granTour > (escapada > hotel, excursion), vuelo
 
-		nuevo.aceptar(visitante);
+		assertEquals(List.of(hotel, excursion, vuelo), nuevo.getServiciosIndividuales());
+	}
 
-		verify(visitante, times(2)).visitarServicio(hotel); // directo y dentro del paquete
-		verify(visitante).visitarServicio(excursion);
-		verify(visitante).visitarPaquete(paqueteEscapada);
+	@Test
+	public void getServiciosIndividualesNoRepiteUnServicioQueApareceVariasVeces() {
+		CatalogoServicios nuevo = new CatalogoServicios();
+		nuevo.addServicio(hotel);            // suelto...
+		nuevo.addServicio(paqueteEscapada);  // ...y dentro de un paquete (hotel y excursion)
+
+		assertEquals(List.of(hotel, excursion), nuevo.getServiciosIndividuales());
+	}
+
+	@Test
+	public void unCatalogoVacioNoTieneServiciosIndividuales() {
+		assertTrue(new CatalogoServicios().getServiciosIndividuales().isEmpty());
 	}
 }

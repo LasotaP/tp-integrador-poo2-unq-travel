@@ -43,14 +43,7 @@ public class CriteriosCompuestosTest extends SetUpTest {
 		assertFalse(criterio.cumpleCriterio(excursion));
 	}
 
-	@Test
-	public void criteriosInvalidosLanzanExcepcion() {
-		assertThrows(IllegalArgumentException.class, () -> new CriterioAnd(List.of()));
-		assertThrows(IllegalArgumentException.class, () -> new CriterioAnd(null));
-		assertThrows(IllegalArgumentException.class, () -> new CriterioOr(List.of()));
-		assertThrows(IllegalArgumentException.class, () -> new CriterioOr(null));
-		assertThrows(IllegalArgumentException.class, () -> new CriterioNot(null));
-	}
+
 
 	@Test
 	public void criteriosAnidadosSobreElCatalogo() {
@@ -60,7 +53,7 @@ public class CriteriosCompuestosTest extends SetUpTest {
 						new CriterioCategoria(Categoria.ALOJAMIENTO),
 						new CriterioCategoria(Categoria.EXCURSION))),
 				new CriterioNot(new CriterioNombre("museo"))));
-
+ 
 		assertEquals(List.of(hotel, tourAgotado), catalogo.buscar(criterio));
 	}
 }

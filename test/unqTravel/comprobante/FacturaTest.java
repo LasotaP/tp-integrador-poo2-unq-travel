@@ -42,5 +42,5 @@ class FacturaTest extends SetUpTest {
         assertThrows(NullPointerException.class, () -> {
             new Factura("100", hoy, null, items, 5000.0);
         });
-    }
+    } 
 }

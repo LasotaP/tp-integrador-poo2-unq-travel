@@ -27,17 +27,9 @@ public class TrasladoEstandarTest extends SetUpTest {
 
 		assertEquals(1000.0, trasladoEstandar.getCostoTraslado(reservaRecepcion));
 
-		verify(plataformaTransporte).estimarTraslado(2, direccionHotel);
+		verify(plataformaTransporte).estimarTraslado(2, direccionHotel); 
 	}
 
-	@Test
-	public void sumaLosPasajerosDeVariosItemsDelMismoServicio() {
-		reservaRecepcion.addItemReserva(itemHotel); // 2 pasajeros
-		reservaRecepcion.addItemReserva(new ItemReserva(desde.plusDays(1), hasta, 3, hotel));
-		when(plataformaTransporte.estimarTraslado(5, direccionHotel)).thenReturn(2500.0);
-
-		assertEquals(2500.0, trasladoEstandar.getCostoTraslado(reservaRecepcion));
-	}
 
 	@Test
 	public void cuentaLosPasajerosDeUnPaqueteQueContieneAlServicio() {

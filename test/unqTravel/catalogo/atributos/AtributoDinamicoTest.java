@@ -45,9 +45,43 @@ public class AtributoDinamicoTest extends SetUpTest {
 	}
 
 	@Test
-	public void esValidoConValorDependeDelTipo() {
+	public void esValidoConValorDeTipoConsistente() {
 		assertTrue(capacidadMaxima.esValido());       // "4" es numerico
-		assertFalse(superficieInvalida.esValido());   // "abc" no es numerico
+		assertFalse(superficieSinValor.esValido());   // obligatorio y sin valor
+	}
+
+	@Test
+	public void noSePuedeAsignarUnValorInconsistenteConSuTipo() {
+		assertThrows(ServicioInvalidoException.class, () -> capacidadMaxima.setValor("abc"));
+		assertEquals("4", capacidadMaxima.getValor()); // el valor anterior se conserva
+	}
+
+	@Test
+	public void noSePuedeCrearConUnValorInconsistenteConSuTipo() {
+		assertThrows(ServicioInvalidoException.class, () -> new AtributoDinamico("Rating", true, new TipoNumerico(), "abc"));
+	}
+
+	@Test
+	public void sePuedeCrearYaConValor() {
+		AtributoDinamico atributo = new AtributoDinamico("Rating", true, new TipoNumerico(), "4.5");
+
+		assertEquals("4.5", atributo.getValor());
+		assertTrue(atributo.tieneValor());
+		assertTrue(atributo.esValido());
+	}
+
+	@Test
+	public void sePuedeLimpiarElValorYEntoncesUnObligatorioDejaDeSerValido() {
+		capacidadMaxima.setValor(null);
+
+		assertFalse(capacidadMaxima.tieneValor());
+		assertFalse(capacidadMaxima.esValido());
+	}
+
+	@Test
+	public void getTipoDevuelveElTipoDeclarado() {
+		assertTrue(capacidadMaxima.getTipo() instanceof TipoNumerico);
+		assertTrue(politicaMascotas.getTipo() instanceof TipoBooleano);
 	}
 
 }

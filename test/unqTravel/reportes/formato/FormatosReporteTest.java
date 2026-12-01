@@ -38,21 +38,23 @@ public class FormatosReporteTest extends SetUpTest {
 	}
 
 	// ---- Texto plano (usa el separador de linea del sistema: se verifica con contains) ----
+ 
+
 
 	@Test
-	public void textoPlanoOcupacion() {
-		String salida = ocupacion.aceptar(formatoTexto);
+	public void textoPlanoMasReservados() {
+		String salida = masReservados.aceptar(formatoTexto);
 
-		assertTrue(salida.contains(ocupacion.getTitulo()));
-		assertTrue(salida.contains("ALOJAMIENTO | total: 60 | reservados: 12 | libres: 48"));
+		assertTrue(salida.contains("Servicios más reservados"));
+		assertTrue(salida.contains("1. Noche de Hotel Central | unidades: 4 | precio promedio: $15000.00"));
+		assertTrue(salida.contains("2. Excursion Guiada Museo | unidades: 2 | precio promedio: $4000.00"));
 	}
 
 	@Test
-	public void textoPlanoExposicion() {
+	public void textoPlanoSubrayaElTituloConIgualesDeLaMismaLongitud() {
 		String salida = exposicion.aceptar(formatoTexto);
 
-		assertTrue(salida.contains("Exposición por proveedor"));
-		assertTrue(salida.contains("Operador Norte | servicios: 3 | 60.0% del catálogo"));
+		assertTrue(salida.contains("=".repeat(exposicion.getTitulo().length())));
 	}
 
 	// ---- CSV ----
@@ -62,6 +64,22 @@ public class FormatosReporteTest extends SetUpTest {
 		assertEquals("servicio,unidades,precioPromedio\n"
 				+ "Noche de Hotel Central,4,15000.00\n"
 				+ "Excursion Guiada Museo,2,4000.00\n", masReservados.aceptar(formatoCsv));
+	}
+
+	@Test
+	public void csvOcupacion() {
+		assertEquals("categoria,total,reservados,libres\nALOJAMIENTO,60,12,48\n", ocupacion.aceptar(formatoCsv));
+	}
+
+	@Test
+	public void csvEscapaLosValoresConComasYComillas() {
+		ReporteExposicionProveedor conCaracteresEspeciales = new ReporteExposicionProveedor(List.of(
+				new FilaExposicion("Norte, S.A.", 1, 50.0),
+				new FilaExposicion("El \"Gran\" Operador", 1, 50.0)));
+
+		assertEquals("proveedor,servicios,porcentaje\n"
+				+ "\"Norte, S.A.\",1,50.0\n"
+				+ "\"El \"\"Gran\"\" Operador\",1,50.0\n", conCaracteresEspeciales.aceptar(formatoCsv));
 	}
 
 	@Test
@@ -80,6 +98,16 @@ public class FormatosReporteTest extends SetUpTest {
 		assertTrue(salida.contains("<th>Servicio</th><th>Unidades</th><th>Precio promedio</th>"));
 		assertTrue(salida.contains("<tr><td>Noche de Hotel Central</td><td>4</td><td>$15000.00</td></tr>"));
 		assertTrue(salida.endsWith("</table>\n"));
+	}
+
+	@Test
+	public void htmlEscapaLosCaracteresEspeciales() {
+		ReporteExposicionProveedor conCaracteresEspeciales = new ReporteExposicionProveedor(List.of(
+				new FilaExposicion("Q&A <Tours> \"VIP\"", 1, 100.0)));
+
+		String salida = conCaracteresEspeciales.aceptar(formatoHtml);
+
+		assertTrue(salida.contains("<td>Q&amp;A &lt;Tours&gt; &quot;VIP&quot;</td>"));
 	}
 
 	@Test

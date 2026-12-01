@@ -3,19 +3,27 @@ package unqTravel.reserva.notificacion;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import unqTravel.SetUpTest;
-import unqTravel.reserva.Cancelada;
 import unqTravel.reserva.Confirmada;
-import unqTravel.reserva.EnCheckIn;
-import unqTravel.reserva.EnCurso;
-import unqTravel.reserva.Finalizada;
 import unqTravel.reserva.SolicitudPendiente;
 
-/** Usa notificadorEmail, mailSender (mock), cliente y reservaRecepcion del SetUpTest. */
+/**
+ * Usa notificadorEmail, mailSender (mock), cliente y reservaRecepcion del SetUpTest.
+ *
+ * El mensaje del mail toma el estado de reserva.getEstado(), asi que para verificar su contenido
+ * la reserva tiene que cambiar de estado de verdad: se la lleva por el ciclo de vida con el
+ * notificador registrado como observador, igual que en produccion.
+ */
 class NotificadorEmailTest extends SetUpTest {
+
+    @BeforeEach
+    void registrarNotificador() {
+        reservaRecepcion.agregarObservador(notificadorEmail);
+    }
 
     private void assertMailEnviadoConEstado(String estado) {
         ArgumentCaptor<String> mensaje = ArgumentCaptor.forClass(String.class);
@@ -33,28 +41,37 @@ class NotificadorEmailTest extends SetUpTest {
 
     @Test
     void notificaAlClienteCuandoLaReservaPasaAConfirmada() {
-        notificadorEmail.notificar(reservaRecepcion, new SolicitudPendiente(), new Confirmada());
+        reservaRecepcion.confirmar();
 
         assertMailEnviadoConEstado("CONFIRMADA");
     }
 
     @Test
     void notificaAlClienteCuandoLaReservaPasaAEnCurso() {
-        notificadorEmail.notificar(reservaRecepcion, new EnCheckIn(), new EnCurso());
+        reservaRecepcion.confirmar();
+        reservaRecepcion.hacerCheckIn();
+        clearInvocations(mailSender); // descarto el mail de CONFIRMADA
+
+        reservaRecepcion.iniciarViaje();
 
         assertMailEnviadoConEstado("EN_CURSO");
     }
 
     @Test
     void notificaAlClienteCuandoLaReservaPasaAFinalizada() {
-        notificadorEmail.notificar(reservaRecepcion, new EnCurso(), new Finalizada());
+        reservaRecepcion.confirmar();
+        reservaRecepcion.hacerCheckIn();
+        reservaRecepcion.iniciarViaje();
+        clearInvocations(mailSender); // descarto los mails anteriores
+
+        reservaRecepcion.finalizarViaje();
 
         assertMailEnviadoConEstado("FINALIZADA");
     }
 
     @Test
     void enviaUnSoloMailPorCambioDeEstado() {
-        notificadorEmail.notificar(reservaRecepcion, new SolicitudPendiente(), new Confirmada());
+        reservaRecepcion.confirmar();
 
         verify(mailSender, times(1)).enviarMail(anyString(), anyString(), anyString(), any());
     }
@@ -63,22 +80,30 @@ class NotificadorEmailTest extends SetUpTest {
 
     @Test
     void noNotificaCuandoPasaAEnCheckIn() {
-        notificadorEmail.notificar(reservaRecepcion, new Confirmada(), new EnCheckIn());
+        reservaRecepcion.confirmar();
+        clearInvocations(mailSender); // descarto el mail de CONFIRMADA
+
+        reservaRecepcion.hacerCheckIn();
 
         verifyNoInteractions(mailSender);
     }
 
     @Test
     void noNotificaCuandoPasaACancelada() {
-        notificadorEmail.notificar(reservaRecepcion, new Confirmada(), new Cancelada());
+        reservaRecepcion.confirmar();
+        clearInvocations(mailSender); // descarto el mail de CONFIRMADA
+
+        reservaRecepcion.cancelar();
 
         verifyNoInteractions(mailSender);
     }
 
     @Test
-    void noNotificaCuandoPasaAPendiente() {
-        notificadorEmail.notificar(reservaRecepcion, new Cancelada(), new SolicitudPendiente());
+    void noNotificaCuandoSeCancelaUnaReservaPendiente() {
+        reservaRecepcion.cancelar();
 
         verifyNoInteractions(mailSender);
     }
+
+
 }

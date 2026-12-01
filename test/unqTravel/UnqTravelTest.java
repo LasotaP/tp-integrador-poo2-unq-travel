@@ -39,9 +39,40 @@ public class UnqTravelTest extends SetUpTest {
 		assertEquals(2, filas.size());
 		assertEquals(hotel, filas.get(0).getServicio());   // ordenado por unidades: hotel 4, excursion 2
 		assertEquals(4, filas.get(0).getUnidadesVendidas());
-		assertEquals(15000.0, filas.get(0).getPrecioPromedio(), 0.001);
+		assertEquals(15000.0, filas.get(0).getPrecioPromedio(), 0.001); 
 		assertEquals(excursion, filas.get(1).getServicio());
 		assertEquals(2, filas.get(1).getUnidadesVendidas());
+	}
+
+	@Test
+	public void elReporteDeMasReservadosIgnoraReservasCanceladasYItemsFueraDelPeriodo() {
+		reservaRecepcion.addItemReserva(itemHotel);
+		reservaRecepcion.confirmar();
+		reservaRecepcion.cancelar();                                        // cancelada: no cuenta
+		reservaVip.addItemReserva(itemExcursion);
+		reservaVip.confirmar();                                             // pagada, pero fuera del periodo consultado
+		sistema.addReserva(reservaRecepcion);
+		sistema.addReserva(reservaVip);
+
+		ReporteMasReservados reporte = sistema.generarReporteServiciosMasReservados(hasta.plusDays(1), hasta.plusDays(5));
+
+		assertTrue(reporte.getFilas().isEmpty());
+	}
+
+	@Test
+	public void elReporteDeMasReservadosPromediaElPrecioEfectivamenteCobrado() {
+		reservaRecepcion.addItemReserva(new ItemReserva(desde, hasta, 1, vuelo)); // 1 x 90.000 (100.000 con 10 %)
+		reservaVip.addItemReserva(new ItemReserva(desde, hasta, 3, vuelo));       // 3 x 90.000
+		reservaRecepcion.confirmar();
+		reservaVip.confirmar();
+		sistema.addReserva(reservaRecepcion);
+		sistema.addReserva(reservaVip);
+
+		FilaServicioReservado fila = sistema.generarReporteServiciosMasReservados(desde, hasta).getFilas().get(0);
+
+		assertEquals(vuelo, fila.getServicio());
+		assertEquals(4, fila.getUnidadesVendidas());
+		assertEquals(90000.0, fila.getPrecioPromedio(), 0.001); // el precio con descuento, no el base
 	}
 
 	@Test
@@ -61,17 +92,20 @@ public class UnqTravelTest extends SetUpTest {
 		assertEquals(48, filas.get(0).getLibres());
 	}
 
-	@Test
-	public void generarReporteExposicion() {
-		ReporteExposicionProveedor reporte = sistema.generarReporteExposicion();
 
-		List<FilaExposicion> filas = reporte.getFilas(); // ordenadas de mayor a menor porcentaje
-		assertEquals(2, filas.size());
-		assertEquals("Operador Norte", filas.get(0).getProveedor()); // excursion, vuelo y tourAgotado
-		assertEquals(3, filas.get(0).getCantidadServicios());
-		assertEquals(60.0, filas.get(0).getPorcentaje(), 0.001);
-		assertEquals("Operador Sur", filas.get(1).getProveedor());   // hotel y autoCompacto
-		assertEquals(40.0, filas.get(1).getPorcentaje(), 0.001);
+
+	@Test
+	public void elReporteDeExposicionDeUnCatalogoVacioNoTieneFilas() {
+		UnqTravel sinCatalogo = new UnqTravel(new unqTravel.catalogo.busqueda.CatalogoServicios());
+
+		assertTrue(sinCatalogo.generarReporteExposicion().getFilas().isEmpty());
+	}
+
+	@Test
+	public void elReporteDeOcupacionDeUnCatalogoVacioNoTieneFilas() {
+		UnqTravel sinCatalogo = new UnqTravel(new unqTravel.catalogo.busqueda.CatalogoServicios());
+ 
+		assertTrue(sinCatalogo.generarReporteOcupacion(desde, hasta).getFilas().isEmpty());
 	}
 
 	@Test

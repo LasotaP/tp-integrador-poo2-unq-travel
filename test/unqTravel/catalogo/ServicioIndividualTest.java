@@ -1,13 +1,13 @@
 package unqTravel.catalogo;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
 import unqTravel.SetUpTest;
 import unqTravel.catalogo.atributos.ServicioInvalidoException;
-import unqTravel.reportes.Visitante;
 
 public class ServicioIndividualTest extends SetUpTest {
 
@@ -56,7 +56,7 @@ public class ServicioIndividualTest extends SetUpTest {
 		assertTrue(hotel.validarServicio());
 		assertTrue(excursion.validarServicio()); // sin atributos dinamicos
 
-		hotel.agregarAtributoDinamico(superficieInvalida);
+		hotel.agregarAtributoDinamico(superficieSinValor);
 
 		assertFalse(hotel.validarServicio());
 	}
@@ -83,11 +83,12 @@ public class ServicioIndividualTest extends SetUpTest {
 	}
 
 	@Test
-	public void aceptar() {
-		Visitante visitante = mock(Visitante.class);
+	public void unServicioIndividualSeDevuelveASiMismoComoServicioIndividual() {
+		assertEquals(List.of(hotel), hotel.getServiciosIndividuales());
+	}
 
-		hotel.aceptar(visitante);
-
-		verify(visitante).visitarServicio(hotel);
+	@Test
+	public void losAtributosDinamicosExpuestosSonInmodificables() {
+		assertThrows(UnsupportedOperationException.class, () -> hotel.getAtributosDinamicos().clear());
 	}
 }

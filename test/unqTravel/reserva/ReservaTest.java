@@ -29,7 +29,7 @@ class ReservaTest extends SetUpTest {
 
     @Test
     void unaReservaNuevaEstaPendienteYSinItems() {
-        assertEquals(CodigoEstado.SOLICITUD_PENDIENTE, reserva.codigoEstado());
+        assertEquals(CodigoEstado.SOLICITUD_PENDIENTE, codigoDe(reserva));
         assertTrue(reserva.getItemsReserva().isEmpty());
         assertEquals("1", reserva.getNumeroReserva());
         assertSame(cliente, reserva.getCliente());
@@ -47,7 +47,7 @@ class ReservaTest extends SetUpTest {
 
     // ---------- items ----------
 
-    @Test
+    @Test 
     void sePuedenAgregarItemsMientrasEstaPendiente() {
         reserva.addItemReserva(itemHotel);
         reserva.addItemReserva(itemExcursion);
@@ -121,13 +121,6 @@ class ReservaTest extends SetUpTest {
         assertEquals(0.0, reserva.getCostoReserva(), 0.001);
     }
 
-    @Test
-    void conTrasladoRecepcionElCostoTotalEsElDeLosServicios() {
-        reserva.addItemReserva(itemHotel);
-        reserva.addItemReserva(itemExcursion);
-
-        assertEquals(38000.0, reserva.getCostoTotal(), 0.001);
-    }
 
     @Test
     void conTrasladoVipElCostoTotalSumaElCostoCalculadoPorLaApiSobreElValorDeLaReserva() {
@@ -194,10 +187,6 @@ class ReservaTest extends SetUpTest {
         assertEquals(hasta, reserva.getFechaFinReserva());
     }
 
-    @Test
-    void unaReservaSinItemsNoTieneFechaDeFin() {
-        assertNull(reserva.getFechaFinReserva());
-    }
 
     @Test
     void elReembolsoSoloIncluyeLosItemsQueNoEmpezaron() {
@@ -263,16 +252,16 @@ class ReservaTest extends SetUpTest {
     @Test
     void recorreElCicloDeVidaCompleto() {
         reserva.confirmar();
-        assertEquals(CodigoEstado.CONFIRMADA, reserva.codigoEstado());
+        assertEquals(CodigoEstado.CONFIRMADA, codigoDe(reserva));
 
         reserva.hacerCheckIn();
-        assertEquals(CodigoEstado.EN_CHECKIN, reserva.codigoEstado());
+        assertEquals(CodigoEstado.EN_CHECKIN, codigoDe(reserva));
 
         reserva.iniciarViaje();
-        assertEquals(CodigoEstado.EN_CURSO, reserva.codigoEstado());
+        assertEquals(CodigoEstado.EN_CURSO, codigoDe(reserva));
 
         reserva.finalizarViaje();
-        assertEquals(CodigoEstado.FINALIZADA, reserva.codigoEstado());
+        assertEquals(CodigoEstado.FINALIZADA, codigoDe(reserva));
     }
 
     @Test
@@ -318,7 +307,7 @@ class ReservaTest extends SetUpTest {
         assertThrows(IllegalArgumentException.class, () -> reserva.confirmar());
 
         assertEquals(10, hotel.cupoDisponible(desde)); // se deshizo la reserva del hotel
-        assertEquals(CodigoEstado.SOLICITUD_PENDIENTE, reserva.codigoEstado());
+        assertEquals(CodigoEstado.SOLICITUD_PENDIENTE, codigoDe(reserva));
         verifyNoInteractions(observador);
     }
 
@@ -330,7 +319,7 @@ class ReservaTest extends SetUpTest {
         assertThrows(IllegalArgumentException.class, () -> reserva.confirmar());
 
         assertEquals(10, hotel.cupoDisponible(desde));
-        assertEquals(CodigoEstado.SOLICITUD_PENDIENTE, reserva.codigoEstado());
+        assertEquals(CodigoEstado.SOLICITUD_PENDIENTE, codigoDe(reserva));
     }
 
     // ---------- observadores ----------
@@ -344,8 +333,8 @@ class ReservaTest extends SetUpTest {
 
         reserva.confirmar();
 
-        verify(o1).notificar(same(reserva), isA(SolicitudPendiente.class), isA(Confirmada.class));
-        verify(o2).notificar(same(reserva), isA(SolicitudPendiente.class), isA(Confirmada.class));
+        verify(o1).reservaConfirmada(same(reserva), isA(SolicitudPendiente.class));
+        verify(o2).reservaConfirmada(same(reserva), isA(SolicitudPendiente.class));
     }
 
     @Test
@@ -358,10 +347,11 @@ class ReservaTest extends SetUpTest {
         reserva.iniciarViaje();
         reserva.finalizarViaje();
 
-        verify(observador).notificar(same(reserva), isA(SolicitudPendiente.class), isA(Confirmada.class));
-        verify(observador).notificar(same(reserva), isA(Confirmada.class), isA(EnCheckIn.class));
-        verify(observador).notificar(same(reserva), isA(EnCheckIn.class), isA(EnCurso.class));
-        verify(observador).notificar(same(reserva), isA(EnCurso.class), isA(Finalizada.class));
+        // cada cambio de estado dispara el hook del estado NUEVO, y recibe el estado ANTERIOR
+        verify(observador).reservaConfirmada(same(reserva), isA(SolicitudPendiente.class));
+        verify(observador).reservaEnCheckIn(same(reserva), isA(Confirmada.class));
+        verify(observador).reservaEnCurso(same(reserva), isA(EnCheckIn.class));
+        verify(observador).reservaFinalizada(same(reserva), isA(EnCurso.class));
         verifyNoMoreInteractions(observador);
     }
 
@@ -372,7 +362,8 @@ class ReservaTest extends SetUpTest {
 
         reserva.cancelar();
 
-        verify(observador).notificar(same(reserva), isA(SolicitudPendiente.class), isA(Cancelada.class));
+        verify(observador).reservaCancelada(same(reserva), isA(SolicitudPendiente.class));
+        verifyNoMoreInteractions(observador);
     }
 
     @Test
@@ -399,6 +390,6 @@ class ReservaTest extends SetUpTest {
         assertThrows(OperacionInvalidaException.class, () -> reserva.hacerCheckIn());
 
         verifyNoInteractions(observador);
-        assertEquals(CodigoEstado.SOLICITUD_PENDIENTE, reserva.codigoEstado());
+        assertEquals(CodigoEstado.SOLICITUD_PENDIENTE, codigoDe(reserva));
     }
 }

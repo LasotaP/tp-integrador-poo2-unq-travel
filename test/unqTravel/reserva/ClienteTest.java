@@ -24,3 +24,4 @@ class ClienteTest extends SetUpTest {
         assertThrows(NullPointerException.class, () -> new Cliente("Juan Perez", null));
     }
 }
+ 

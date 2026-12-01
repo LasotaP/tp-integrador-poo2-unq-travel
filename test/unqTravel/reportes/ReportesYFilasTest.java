@@ -71,7 +71,7 @@ class ReportesYFilasTest extends SetUpTest {
         when(formatoMock.formatearOcupacion(reporte)).thenReturn("REPORTE_OCUPACION");
 
         assertEquals("REPORTE_OCUPACION", reporte.aceptar(formatoMock));
-        verify(formatoMock).formatearOcupacion(reporte);
+        verify(formatoMock).formatearOcupacion(reporte); 
     }
 
     @Test
@@ -110,7 +110,7 @@ class ReportesYFilasTest extends SetUpTest {
         FormatoReporte formatoMock = mock(FormatoReporte.class);
         when(formatoMock.formatearExposicion(reporte)).thenReturn("REPORTE_EXPOSICION");
 
-        assertEquals("REPORTE_EXPOSICION", reporte.aceptar(formatoMock));
+        assertEquals("REPORTE_EXPOSICION", reporte.aceptar(formatoMock)); 
         verify(formatoMock).formatearExposicion(reporte);
     }
 }

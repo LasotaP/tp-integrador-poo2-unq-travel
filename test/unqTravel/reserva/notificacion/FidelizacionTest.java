@@ -7,19 +7,17 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import unqTravel.SetUpTest;
-import unqTravel.reserva.Cancelada;
 import unqTravel.reserva.Confirmada;
 import unqTravel.reserva.EnCheckIn;
 import unqTravel.reserva.EnCurso;
 import unqTravel.reserva.Estado;
-import unqTravel.reserva.Finalizada;
 import unqTravel.reserva.SolicitudPendiente;
 
 /** Usa fidelizacion, mailSender (mock), cliente y reservaRecepcion del SetUpTest. */
 class FidelizacionTest extends SetUpTest {
 
     private void assertCancelacionDesde(Estado anterior) {
-        fidelizacion.notificar(reservaRecepcion, anterior, new Cancelada());
+        fidelizacion.reservaCancelada(reservaRecepcion, anterior);
 
         ArgumentCaptor<String> titulo = ArgumentCaptor.forClass(String.class); // spy  para guardar string  que usare en el asserTrue
         ArgumentCaptor<String> mensaje = ArgumentCaptor.forClass(String.class); // spy para guardar string  que usare en el asserTrue
@@ -38,7 +36,7 @@ class FidelizacionTest extends SetUpTest {
     @Test
     void enviaCuponSiSeCancelaUnaReservaPendiente() {
         assertCancelacionDesde(new SolicitudPendiente());
-    }
+    } 
 
     @Test
     void enviaCuponSiSeCancelaUnaReservaConfirmada() {
@@ -59,28 +57,28 @@ class FidelizacionTest extends SetUpTest {
 
     @Test
     void noEnviaNadaCuandoSeConfirma() {
-        fidelizacion.notificar(reservaRecepcion, new SolicitudPendiente(), new Confirmada());
+        fidelizacion.reservaConfirmada(reservaRecepcion, new SolicitudPendiente());
 
         verifyNoInteractions(mailSender);
     }
 
     @Test
     void noEnviaNadaCuandoSeHaceElCheckIn() {
-        fidelizacion.notificar(reservaRecepcion, new Confirmada(), new EnCheckIn());
+        fidelizacion.reservaEnCheckIn(reservaRecepcion, new Confirmada());
 
         verifyNoInteractions(mailSender);
     }
 
     @Test
     void noEnviaNadaCuandoSeIniciaElViaje() {
-        fidelizacion.notificar(reservaRecepcion, new EnCheckIn(), new EnCurso());
+        fidelizacion.reservaEnCurso(reservaRecepcion, new EnCheckIn());
 
         verifyNoInteractions(mailSender);
     }
 
     @Test
     void noEnviaNadaCuandoSeFinaliza() {
-        fidelizacion.notificar(reservaRecepcion, new EnCurso(), new Finalizada());
+        fidelizacion.reservaFinalizada(reservaRecepcion, new EnCurso());
 
         verifyNoInteractions(mailSender);
     }

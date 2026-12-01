@@ -27,7 +27,7 @@ class VoucherTest extends SetUpTest {
         assertEquals(monto, voucher.getMonto());
         assertEquals(hasta, voucher.getFecFin());
     }
-
+ 
     @Test
     void testCreacionVoucherSinFechaFinExitosa() {
         List<ItemReserva> items = List.of(itemHotel);

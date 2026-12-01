@@ -103,7 +103,7 @@ class ReservaNotificacionIntegracionTest extends SetUpTest {
 
         assertThrows(IllegalArgumentException.class, () -> sinCupo.confirmar());
 
-        assertEquals(CodigoEstado.SOLICITUD_PENDIENTE, sinCupo.codigoEstado());
+        assertEquals(CodigoEstado.SOLICITUD_PENDIENTE, codigoDe(sinCupo));
         verifyNoInteractions(mailSender);
     }
 }

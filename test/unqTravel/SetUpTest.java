@@ -29,6 +29,7 @@ import unqTravel.reportes.formato.FormatoHTML;
 import unqTravel.reportes.formato.FormatoTextoPlano;
 import unqTravel.reserva.Cliente;
 import unqTravel.reserva.CodigoEstado;
+import unqTravel.reserva.Estado;
 import unqTravel.reserva.ItemReserva;
 import unqTravel.reserva.Reserva;
 import unqTravel.reserva.notificacion.Fidelizacion;
@@ -85,7 +86,7 @@ public abstract class SetUpTest {
     protected AtributoDinamico ratingEstrellas;         // obligatorio, numerico, "4.5"    (en hotel)
     protected AtributoDinamico fechaApertura;           // obligatorio, fecha,    sin valor
     protected AtributoDinamico notaInterna;             // opcional,    texto,    sin valor
-    protected AtributoDinamico superficieInvalida;      // obligatorio, numerico, "abc" (inconsistente con su tipo)
+    protected AtributoDinamico superficieSinValor;      // obligatorio, numerico, sin valor (invalido: falta un obligatorio)
 
     // ================= CATALOGO Y SISTEMA =================
 
@@ -159,8 +160,9 @@ public abstract class SetUpTest {
         ratingEstrellas.setValor("4.5");
         fechaApertura = new AtributoDinamico("FechaApertura", true, new TipoFecha());
         notaInterna = new AtributoDinamico("NotaInterna", false, new TipoTexto());
-        superficieInvalida = new AtributoDinamico("Superficie", true, new TipoNumerico());
-        superficieInvalida.setValor("abc");
+        // Ya no se puede asignar un valor inconsistente con el tipo (setValor lanza ServicioInvalidoException),
+        // asi que el atributo "invalido" es un obligatorio al que nunca se le asigno valor.
+        superficieSinValor = new AtributoDinamico("Superficie", true, new TipoNumerico());
 
         hotel.agregarAtributoDinamico(capacidadMaxima);
         hotel.agregarAtributoDinamico(politicaMascotas);
@@ -223,6 +225,15 @@ public abstract class SetUpTest {
     
 
     // ================= HELPERS =================
+
+    /** El estado ya no expone un codigo: se deriva de nombre(), que coincide con el nombre del enum. */
+    protected CodigoEstado codigoDe(Estado estado) {
+        return CodigoEstado.valueOf(estado.nombre());
+    }
+
+    protected CodigoEstado codigoDe(Reserva unaReserva) {
+        return codigoDe(unaReserva.getEstado());
+    }
 
      // LE HACEMOS CONSTRUCTOR A CUPO ???
     protected Cupo cupoConTotal(int cantidad) {

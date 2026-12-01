@@ -66,7 +66,7 @@ class EstadosTest extends SetUpTest {
                 reserva.cancelar();
                 break;
         }
-        assertEquals(destino, reserva.codigoEstado());
+        assertEquals(destino, codigoDe(reserva));
         clearInvocations(reserva);
     }
 
@@ -92,7 +92,7 @@ class EstadosTest extends SetUpTest {
                         nombre + " deberia ser invalida en " + estado);
                 assertTrue(e.getMessage().contains(estado.name()),
                         "El mensaje deberia mencionar el estado " + estado + ": " + e.getMessage());
-                assertEquals(estado, reserva.codigoEstado(), nombre + " no deberia cambiar el estado");
+                assertEquals(estado, codigoDe(reserva), nombre + " no deberia cambiar el estado");
             }
         });
     }
@@ -110,7 +110,7 @@ class EstadosTest extends SetUpTest {
 
         @Test
         void tieneElCodigoSolicitudPendiente() {
-            assertEquals(CodigoEstado.SOLICITUD_PENDIENTE, new SolicitudPendiente().codigo());
+            assertEquals(CodigoEstado.SOLICITUD_PENDIENTE, codigoDe(new SolicitudPendiente()));
         }
 
         @Test
@@ -138,7 +138,7 @@ class EstadosTest extends SetUpTest {
         void confirmarBloqueaElCupoYPasaAConfirmada() {
             reserva.confirmar();
 
-            assertEquals(CodigoEstado.CONFIRMADA, reserva.codigoEstado());
+            assertEquals(CodigoEstado.CONFIRMADA, codigoDe(reserva));
             assertEquals(8, hotel.cupoDisponible(desde));
         }
 
@@ -148,7 +148,7 @@ class EstadosTest extends SetUpTest {
 
             assertThrows(IllegalArgumentException.class, () -> reserva.confirmar());
 
-            assertEquals(CodigoEstado.SOLICITUD_PENDIENTE, reserva.codigoEstado());
+            assertEquals(CodigoEstado.SOLICITUD_PENDIENTE, codigoDe(reserva));
             assertEquals(10, hotel.cupoDisponible(desde));
         }
 
@@ -156,7 +156,7 @@ class EstadosTest extends SetUpTest {
         void cancelarPasaACanceladaSinTocarElCupoNiGenerarComprobantes() {
             reserva.cancelar();
 
-            assertEquals(CodigoEstado.CANCELADA, reserva.codigoEstado());
+            assertEquals(CodigoEstado.CANCELADA, codigoDe(reserva));
             assertEquals(10, hotel.cupoDisponible(desde));
             verify(reserva, never()).addComprobante(any());
         }
@@ -173,7 +173,7 @@ class EstadosTest extends SetUpTest {
 
         @Test
         void tieneElCodigoConfirmada() {
-            assertEquals(CodigoEstado.CONFIRMADA, new Confirmada().codigo());
+            assertEquals(CodigoEstado.CONFIRMADA, codigoDe(new Confirmada()));
         }
 
         @Test
@@ -185,7 +185,7 @@ class EstadosTest extends SetUpTest {
         void hacerCheckInPasaAEnCheckInSinLiberarCupo() {
             reserva.hacerCheckIn();
 
-            assertEquals(CodigoEstado.EN_CHECKIN, reserva.codigoEstado());
+            assertEquals(CodigoEstado.EN_CHECKIN, codigoDe(reserva));
             assertEquals(8, hotel.cupoDisponible(desde));
         }
 
@@ -193,7 +193,7 @@ class EstadosTest extends SetUpTest {
         void cancelarLiberaElCupoYPasaACancelada() {
             reserva.cancelar();
 
-            assertEquals(CodigoEstado.CANCELADA, reserva.codigoEstado());
+            assertEquals(CodigoEstado.CANCELADA, codigoDe(reserva));
             assertEquals(10, hotel.cupoDisponible(desde));
             assertEquals(10, hotel.cupoDisponible(hasta));
         }
@@ -217,7 +217,7 @@ class EstadosTest extends SetUpTest {
 
         @Test
         void tieneElCodigoEnCheckIn() {
-            assertEquals(CodigoEstado.EN_CHECKIN, new EnCheckIn().codigo());
+            assertEquals(CodigoEstado.EN_CHECKIN, codigoDe(new EnCheckIn()));
         }
 
         @Test
@@ -229,14 +229,14 @@ class EstadosTest extends SetUpTest {
         void iniciarViajePasaAEnCurso() {
             reserva.iniciarViaje();
 
-            assertEquals(CodigoEstado.EN_CURSO, reserva.codigoEstado());
+            assertEquals(CodigoEstado.EN_CURSO, codigoDe(reserva));
         }
 
         @Test
         void cancelarLiberaElCupoYPasaACancelada() {
             reserva.cancelar();
 
-            assertEquals(CodigoEstado.CANCELADA, reserva.codigoEstado());
+            assertEquals(CodigoEstado.CANCELADA, codigoDe(reserva));
             assertEquals(10, hotel.cupoDisponible(desde));
         }
 
@@ -274,7 +274,7 @@ class EstadosTest extends SetUpTest {
 
         @Test
         void tieneElCodigoEnCurso() {
-            assertEquals(CodigoEstado.EN_CURSO, new EnCurso().codigo());
+            assertEquals(CodigoEstado.EN_CURSO, codigoDe(new EnCurso()));
         }
 
         @Test
@@ -286,14 +286,14 @@ class EstadosTest extends SetUpTest {
         void finalizarViajePasaAFinalizada() {
             reserva.finalizarViaje();
 
-            assertEquals(CodigoEstado.FINALIZADA, reserva.codigoEstado());
+            assertEquals(CodigoEstado.FINALIZADA, codigoDe(reserva));
         }
 
         @Test
         void cancelarPasaACancelada() {
             reserva.cancelar();
 
-            assertEquals(CodigoEstado.CANCELADA, reserva.codigoEstado());
+            assertEquals(CodigoEstado.CANCELADA, codigoDe(reserva));
         }
 
         @Test
@@ -327,7 +327,7 @@ class EstadosTest extends SetUpTest {
 
         @Test
         void tieneElCodigoFinalizada() {
-            assertEquals(CodigoEstado.FINALIZADA, new Finalizada().codigo());
+            assertEquals(CodigoEstado.FINALIZADA, codigoDe(new Finalizada()));
         }
 
         @Test
@@ -354,7 +354,7 @@ class EstadosTest extends SetUpTest {
 
         @Test
         void tieneElCodigoCancelada() {
-            assertEquals(CodigoEstado.CANCELADA, new Cancelada().codigo());
+            assertEquals(CodigoEstado.CANCELADA, codigoDe(new Cancelada()));
         }
 
         @Test
