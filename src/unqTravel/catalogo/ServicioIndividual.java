@@ -12,7 +12,7 @@ import unqTravel.catalogo.atributos.AtributoDinamico;
 import unqTravel.catalogo.atributos.ServicioInvalidoException;
 
 
-public class ServicioIndividual extends ServicioCatalogo {
+public class ServicioIndividual extends Servicio{
     private String id;
     private String proveedor;
     private double precioBase;

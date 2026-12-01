@@ -7,7 +7,7 @@ import java.util.stream.Collectors;
 
 import unqTravel.catalogo.atributos.ServicioInvalidoException;
 
-public class PaqueteTuristico extends ServicioCatalogo {
+public class PaqueteTuristico extends Servicio{
     private List<Servicio> servicios;
 
     // CONSTRUCTOR
